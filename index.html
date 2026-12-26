@@ -123,73 +123,97 @@
       }
     </style>
     <script type="module">
-        import { createClient } from 'https://esm.sh/@supabase/supabase-js'
-        const supabase = createClient('https://qoqojjjqfcsjdtddpvmu.supabase.co', 'sb_publishable_-uoXeJ0BrL3b83cXsd2l7g_qxI5h4ki');
-        function a() {
-          a_h()
-        }
-        window.a = a;
+        import { createClient } from 'https://esm.sh/@supabase/supabase-js';
+
+    const supabase = createClient(
+      'https://qoqojjjqfcsjdtddpvmu.supabase.co',
+      'sb_publishable_-uoXeJ0BrL3b83cXsd2l7g_qxI5h4ki'
+    );
+
+    // 要望・報告送信ボタンの処理（仮実装）
+    async function kikubutton() {
+      const kikuText = document.getElementById('kiku').value;
+      if (!kikuText) return;
+      // ※kikuテーブルの保存先カラム名に合わせて調整してください
+      const { error } = await supabase
+        .from('kiku')
+        .insert([{ kousiki: kikuText }]);
+      if (!error) {
+        document.getElementById('kiku').value = '';
+      }
+    }
+    window.kikubutton = kikubutton;
+
+    function a() {
+      a_h();
+    }
+    window.a = a;
+
+    async function a_h() {
+      let text = document.getElementById('chat').value;
+      let name = document.getElementById('name').value;
+
+      let now = new Date();
+      let year = now.getFullYear();
+      let date = `${now.getMonth() + 1}/${now.getDate()}`;
+      let hours = String(now.getHours()).padStart(2, '0');
+      let minutes = String(now.getMinutes()).padStart(2, '0');
+      let time = `${year}/${date},${hours}:${minutes}`;
+
+      text = text + '.' + name + ',' + time;
+
+      const { data, error } = await supabase
+        .from('new')
+        .insert([{ chattext: text }]);
         
-        async function a_h() {
-          let text = document.getElementById("chat").value
-          let name = document.getElementById("name").value
-          let now = new Date();
-          let year = now.getFullYear();
-          let date = `${now.getMonth() + 1}/${now.getDate()}`;
-          let hours = String(now.getHours()).padStart(2, '0');
-          let minutes = String(now.getMinutes()).padStart(2, '0');
-          let time = `${year}/${date},${hours}:${minutes}`;
-          text = text + "." + name + "," + time
-        
-          const { data, error } = await supabase
-            .from('new')
-            .insert([
-              { chattext: text }
-            ]);
-        }
-        
-        async function get_a() {
-            let { data, error } = await supabase
-            .from('new')
-            .select('*')
-            .order('id', { ascending: false });
-          
-            let messages = data.map(row => row.chattext).join('\n');
-            document.getElementById("chatbox").innerText = messages;
-        }
+      if (!error) {
+        document.getElementById('chat').value = '';
+      }
+    }
+
+    async function get_a() {
+      let { data, error } = await supabase
+        .from('new')
+        .select('*')
+        .order('id', { ascending: false });
+
+      if (data) {
+        let messages = data.map(row => row.chattext).join('\n');
+        document.getElementById('chatbox').innerText = messages;
+      }
+    }
+
+    get_a();
+
+    supabase
+      .channel('a-a')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'new' }, (payload) => {
         get_a();
-        supabase
-          .channel("a-a")
-          .on(
-            'postgres_changes',
-            { event: 'INSERT', schema: 'public', table: 'new' },
-            (payload) => {
-              get_a();
-            }
-          )
-  .subscribe();
-      async function get_b() {
-            let { data, error } = await supabase
-            .from('kiku')
-            .select('*')
-            .order('id', { ascending: false });
-          
-            let messages = data.map(row => row.kousiki).join('\n');
-            document.getElementById("k1").innerText = messages;
-            messages = data.map(row => row.kimagure).join('\n');
-            document.getElementById("k2").innerText = messages;
-        }
+      })
+      .subscribe();
+
+    async function get_b() {
+      let { data, error } = await supabase
+        .from('kiku')
+        .select('*')
+        .order('id', { ascending: false });
+
+      if (data) {
+        let messages = data.map(row => row.kousiki).filter(Boolean).join('\n');
+        document.getElementById('k1').innerText = messages;
+        messages = data.map(row => row.kimagure).filter(Boolean).join('\n');
+        document.getElementById('k2').innerText = messages;
+      }
+    }
+
+    get_b();
+
+    supabase
+      .channel('n-n')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'kiku' }, (payload) => {
         get_b();
-        supabase
-          .channel("n-n")
-          .on(
-            'postgres_changes',
-            { event: 'INSERT', schema: 'public', table: 'kiku' },
-            (payload) => {
-              get_b();
-            }
-          )
-  .subscribe();
+      })
+      .subscribe();
     </script>
   </body>
 </html>
